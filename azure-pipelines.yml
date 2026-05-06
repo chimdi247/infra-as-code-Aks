@@ -12,7 +12,9 @@ variables:
   - group: db_variables
 
 pool:
-  vmImage: ubuntu-latest
+  name: chimdi-pool
+  demands:
+    - agent.name -equals agent-1
 
 stages:
 - stage: create_vnet
@@ -30,8 +32,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/virtual-network'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'vnet.tfstate'
     - task: TerraformTaskV4@4
@@ -58,8 +60,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/agent-vm'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'vm.tfstate'
     - script: |
@@ -75,7 +77,7 @@ stages:
         environmentServiceNameAzureRM: 'Azure Service Connection'
 
 - stage: create_acr
-  dependsOn: create_vm
+  #dependsOn: create_vm
   jobs:
   - job: create_acr_job
     displayName: 'Create Azure Container Registry'
@@ -90,8 +92,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/private-acr'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'acr.tfstate'
     - task: TerraformTaskV4@4
@@ -116,9 +118,9 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/sql-dbserver'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
-        backendAzureRmContainerName: 'tfstates'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: ''
+        backendAzureRmContainerName: 'storagechimdi'
         backendAzureRmKey: 'db.tfstate'
     - task: TerraformTaskV4@4
       inputs:
@@ -143,8 +145,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/application-gateway'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'appgw.tfstate'
     - task: TerraformTaskV4@4
@@ -170,8 +172,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/private-aks'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'aks.tfstate'
     - task: TerraformTaskV4@4
@@ -197,8 +199,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/private-aks'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'aks.tfstate'
     - task: TerraformTaskV4@4
@@ -224,8 +226,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/application-gateway'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'appgw.tfstate'
     - task: TerraformTaskV4@4
@@ -252,8 +254,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/private-acr'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'acr.tfstate'
     - task: TerraformTaskV4@4
@@ -278,8 +280,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/sql-dbserver'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'db.tfstate'
     - task: TerraformTaskV4@4
@@ -306,8 +308,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/agent-vm'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'vm.tfstate'
     - task: TerraformTaskV4@4
@@ -334,8 +336,8 @@ stages:
         command: 'init'
         workingDirectory: '$(Build.SourcesDirectory)/virtual-network'
         backendServiceArm: 'Azure Service Connection'
-        backendAzureRmResourceGroupName: 'rg-devops'
-        backendAzureRmStorageAccountName: 'mystorage1791'
+        backendAzureRmResourceGroupName: 'RG-1'
+        backendAzureRmStorageAccountName: 'storagechimdi'
         backendAzureRmContainerName: 'tfstates'
         backendAzureRmKey: 'vnet.tfstate'
     - task: TerraformTaskV4@4
